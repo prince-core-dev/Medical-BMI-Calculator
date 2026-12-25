@@ -26,7 +26,17 @@ jobs:
 
       - name: Clone qemu_stm32 repository
         run: |
-          git clone --depth=1 https://github.com/lcgamboa/qemu_stm32.git qemu-stm32
+          rm -rf qemu-stm32
+          if git clone --depth=1 --branch picsimlab https://github.com/lcgamboa/qemu_stm32.git qemu-stm32; then
+            echo "Cloned lcgamboa/qemu_stm32 (picsimlab)"
+          elif git clone --depth=1 https://github.com/lcgamboa/qemu_stm32.git qemu-stm32; then
+            echo "Cloned lcgamboa/qemu_stm32 (default branch)"
+          elif git clone --depth=1 --branch stm32 https://github.com/beckus/qemu_stm32.git qemu-stm32; then
+            echo "Cloned beckus/qemu_stm32 (stm32)"
+          else
+            echo "ERROR: All git clone attempts failed with exit code 128."
+            exit 128
+          fi
 
       - name: Build libqemu-stm32
         working-directory: qemu-stm32
